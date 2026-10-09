@@ -83,7 +83,7 @@ export function FeedView({ controller }) {
   const firstName = controller.user.name.split(' ')[0];
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><span className="brand-mark">✳</span><span>plaza<span className="brand-dot">.</span></span></div>
+      <div className="brand"><span className="brand-mark">✳</span><span>Twitter<span className="brand-dot">.</span></span></div>
       <nav className="sidebar-nav" aria-label="Navegación principal"><span className="nav-item active"><Home size={20} strokeWidth={2.3} /> Inicio</span></nav>
       <div className="sidebar-spacer" />
       <div className="sidebar-profile"><Avatar name={controller.user.name} /><div><strong>{controller.user.name}</strong><small>{controller.user.email}</small></div></div>
@@ -91,14 +91,14 @@ export function FeedView({ controller }) {
     </aside>
 
     <main className="feed-main">
-      <header className="mobile-header"><div className="brand"><span className="brand-mark">✳</span><span>plaza<span className="brand-dot">.</span></span></div><button type="button" onClick={controller.logout} aria-label="Cerrar sesión"><LogOut size={20} /></button></header>
+      <header className="mobile-header"><div className="brand"><span className="brand-mark">✳</span><span>Twitter<span className="brand-dot">.</span></span></div><button type="button" onClick={controller.logout} aria-label="Cerrar sesión"><LogOut size={20} /></button></header>
       <div className="feed-content">
         <section className="welcome-banner"><div><div className="banner-tag"><Sparkles size={14} /> TU ESPACIO, TUS IDEAS</div><h1>Hola, {firstName} <span>👋</span></h1><p>¿Qué tenés para contar hoy?</p></div><div className="banner-decoration" aria-hidden="true"><span className="decoration-one">✳</span><span className="decoration-two">✦</span><span className="decoration-three">✳</span></div></section>
         <div className="section-heading"><div><span className="eyebrow">COMPARTÍ CON TODOS</span><h2>Crear publicación</h2></div></div>
         <Composer controller={controller} />
         {controller.feedError && <div className="feed-error" role="alert">{controller.feedError}</div>}
         <div className="section-heading feed-heading"><div><span className="eyebrow">LA CONVERSACIÓN</span><h2>Publicaciones <span className="post-count">{controller.posts.length}</span></h2></div><button type="button" className="refresh-button" onClick={controller.refreshPosts} title="Actualizar publicaciones"><RefreshCw size={17} /> <span>Actualizar</span></button></div>
-        <div className="post-list">{controller.posts.length ? controller.posts.map((post) => <Post key={post.id} post={post} viewerId={controller.user.id} />) : <div className="empty-feed card"><div className="empty-icon"><Sparkles size={26} /></div><h3>La conversación empieza con vos</h3><p>Todavía no hay publicaciones. Compartí la primera idea de Plaza.</p><a href="#post-text" onClick={(event) => { event.preventDefault(); document.getElementById('post-text')?.focus(); }}>Escribir algo <ArrowUpRight size={16} /></a></div>}</div>
+        <div className="post-list">{controller.posts.length ? controller.posts.map((post) => <Post key={post.id} post={post} viewerId={controller.user.id} />) : <div className="empty-feed card"><div className="empty-icon"><Sparkles size={26} /></div><h3>La conversación empieza con vos</h3><p>Todavía no hay publicaciones. Compartí la primera idea de Twitter.</p><a href="#post-text" onClick={(event) => { event.preventDefault(); document.getElementById('post-text')?.focus(); }}>Escribir algo <ArrowUpRight size={16} /></a></div>}</div>
         {controller.hasMore && <button type="button" className="refresh-button load-more" onClick={controller.loadMore} disabled={controller.loadingMore}>{controller.loadingMore ? 'Cargando...' : 'Cargar más publicaciones'}</button>}
         <footer className="feed-footer">Hecho para compartir las cosas que importan. <span>✳</span></footer>
       </div>

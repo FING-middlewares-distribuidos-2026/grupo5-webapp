@@ -40,4 +40,4 @@ app.use((error, _request, response, _next) => {
 });
 
 const port = Number(process.env.PORT) || 3001;
-app.listen(port, () => console.log(`Plaza API lista en http://127.0.0.1:${port}`));
+app.listen(port, () => console.log(`Twitter API lista en http://127.0.0.1:${port}`));

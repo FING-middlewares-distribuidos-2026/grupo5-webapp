@@ -1,4 +1,4 @@
-# Plaza web
+# Twitter web
 
 El front llama directamente a `http://10.66.50.2:8080/api/v1`, sin proxy.
 
