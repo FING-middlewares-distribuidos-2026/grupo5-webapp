@@ -1,9 +1,12 @@
-import { dataClient, isDemoMode } from '../data/dataClient.js';
+import { apiClient } from './apiClient.js';
+
+export function mapUser(user) {
+  return user ? { id: user.id, name: user.nombre, email: user.email } : null;
+}
 
 export const authService = {
-  isDemoMode,
-  currentUser: async () => (await dataClient.me()).user,
-  login: async (values) => (await dataClient.login(values)).user,
-  register: async (values) => (await dataClient.register(values)).user,
-  logout: () => dataClient.logout(),
+  currentUser: async () => mapUser(await apiClient.me()),
+  login: async (values) => mapUser(await apiClient.login(values)),
+  register: async (values) => mapUser(await apiClient.register(values)),
+  logout: () => apiClient.logout(),
 };

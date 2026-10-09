@@ -46,16 +46,15 @@ export function LoginView({ controller }) {
 
           <form onSubmit={handleSubmit}>
             {isRegister && <label className="field-label" htmlFor="name">Tu nombre<div className="input-wrap"><UserRound size={18} /><input id="name" autoComplete="name" placeholder="¿Cómo te llamás?" value={values.name} onChange={(event) => setValues({ ...values, name: event.target.value })} required minLength={2} maxLength={50} /></div></label>}
-            <label className="field-label" htmlFor="email">Correo electrónico<div className="input-wrap"><Mail size={18} /><input id="email" type="email" autoComplete="email" placeholder="tu@correo.com" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} required /></div></label>
-            <label className="field-label" htmlFor="password">Contraseña<div className="input-wrap"><LockKeyhole size={18} /><input id="password" type={showPassword ? 'text' : 'password'} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder={isRegister ? 'Mínimo 8 caracteres' : 'Tu contraseña'} value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} required minLength={isRegister ? 8 : undefined} /><button className="password-toggle" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
+            <label className="field-label" htmlFor="email">Correo electrónico<div className="input-wrap"><Mail size={18} /><input id="email" type="email" autoComplete="email" placeholder="tu@correo.com" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} required maxLength={254} /></div></label>
+            <label className="field-label" htmlFor="password">Contraseña<div className="input-wrap"><LockKeyhole size={18} /><input id="password" type={showPassword ? 'text' : 'password'} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder={isRegister ? 'Mínimo 8 caracteres' : 'Tu contraseña'} value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} required minLength={isRegister ? 8 : undefined} maxLength={72} /><button className="password-toggle" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
             {controller.authError && <p className="form-error" role="alert">{controller.authError}</p>}
             <button className="primary-button auth-submit" type="submit" disabled={controller.busy}>{controller.busy ? 'Un momento...' : isRegister ? 'Crear cuenta' : 'Entrar a Plaza'} {!controller.busy && <ArrowRight size={18} />}</button>
           </form>
 
           <p className="auth-switch">{isRegister ? '¿Ya tenés una cuenta?' : '¿Todavía no tenés cuenta?'} <button type="button" onClick={switchMode}>{isRegister ? 'Iniciá sesión' : 'Registrate gratis'}</button></p>
-          {controller.demoMode && <div className="demo-access"><span>Modo demo · sin servidor</span><p>Entrá con <strong>demo@plaza.com</strong> y <strong>demo12345</strong></p><button type="button" onClick={() => { setMode('login'); setValues({ name: '', email: 'demo@plaza.com', password: 'demo12345' }); controller.clearAuthError(); }}>Usar cuenta demo <ArrowRight size={15} /></button></div>}
         </div>
-        <div className="auth-note">{controller.demoMode ? 'Los datos de prueba se guardan en este navegador.' : 'Tus ideas tienen un lugar acá.'} <span>✳</span></div>
+        <div className="auth-note">Tus ideas tienen un lugar acá. <span>✳</span></div>
       </main>
     </div>
   );
