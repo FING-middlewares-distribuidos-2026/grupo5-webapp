@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Home, ImagePlus, LogOut, RefreshCw, Send, Sparkles, X } from 'lucide-react';
+import { postsService } from '../services/postsService.js';
 
 function initials(name) {
   return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -48,15 +49,41 @@ function Composer({ controller }) {
   </form>;
 }
 
-function Post({ post }) {
-  return <article className="post card"><div className="post-header"><Avatar name={post.author.name} /><div className="post-meta"><strong>{post.author.name}</strong><span>{dateLabel(post.createdAt)}</span></div><span className="post-mark" aria-hidden="true">✳</span></div>{post.text && <p className="post-text">{post.text}</p>}{post.imageUrl && <img className="post-image" src={post.imageUrl} alt={`Imagen publicada por ${post.author.name}`} loading="lazy" />}</article>;
+function PostImage({ image, author, viewerId }) {
+  const [url, setUrl] = useState('');
+  const [error, setError] = useState('');
+  const isOwner = author.id === viewerId;
+
+  useEffect(() => {
+    if (!isOwner) return undefined;
+    let active = true;
+    let objectUrl = '';
+    setUrl('');
+    setError('');
+    postsService.readImage(image).then((blob) => {
+      if (!active) return;
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+    }).catch((reason) => { if (active) setError(reason.message); });
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [image.refS3, image.contentType, isOwner]);
+
+  if (!isOwner) return <p className="image-status">Imagen disponible sólo para su autor.</p>;
+  if (error) return <p className="image-status" role="status">{error}</p>;
+  return url
+    ? <img className="post-image" src={url} alt={`Imagen publicada por ${author.name}`} loading="lazy" onError={() => setError('No se pudo mostrar la imagen.')} />
+    : <p className="image-status" role="status">Cargando imagen...</p>;
+}
+
+function Post({ post, viewerId }) {
+  return <article className="post card"><div className="post-header"><Avatar name={post.author.name} /><div className="post-meta"><strong>{post.author.name}</strong><span>{dateLabel(post.createdAt)}</span></div><span className="post-mark" aria-hidden="true">✳</span></div>{post.text && <p className="post-text">{post.text}</p>}{post.image && <PostImage image={post.image} author={post.author} viewerId={viewerId} />}</article>;
 }
 
 export function FeedView({ controller }) {
   const firstName = controller.user.name.split(' ')[0];
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><span className="brand-mark">✳</span><span>plaza<span className="brand-dot">.</span></span></div>
+      <div className="brand"><span className="brand-mark">✳</span><span>Twitter<span className="brand-dot">.</span></span></div>
       <nav className="sidebar-nav" aria-label="Navegación principal"><span className="nav-item active"><Home size={20} strokeWidth={2.3} /> Inicio</span></nav>
       <div className="sidebar-spacer" />
       <div className="sidebar-profile"><Avatar name={controller.user.name} /><div><strong>{controller.user.name}</strong><small>{controller.user.email}</small></div></div>
@@ -64,15 +91,16 @@ export function FeedView({ controller }) {
     </aside>
 
     <main className="feed-main">
-      <header className="mobile-header"><div className="brand"><span className="brand-mark">✳</span><span>plaza<span className="brand-dot">.</span></span></div><button type="button" onClick={controller.logout} aria-label="Cerrar sesión"><LogOut size={20} /></button></header>
+      <header className="mobile-header"><div className="brand"><span className="brand-mark">✳</span><span>Twitter<span className="brand-dot">.</span></span></div><button type="button" onClick={controller.logout} aria-label="Cerrar sesión"><LogOut size={20} /></button></header>
       <div className="feed-content">
         <section className="welcome-banner"><div><div className="banner-tag"><Sparkles size={14} /> TU ESPACIO, TUS IDEAS</div><h1>Hola, {firstName} <span>👋</span></h1><p>¿Qué tenés para contar hoy?</p></div><div className="banner-decoration" aria-hidden="true"><span className="decoration-one">✳</span><span className="decoration-two">✦</span><span className="decoration-three">✳</span></div></section>
         <div className="section-heading"><div><span className="eyebrow">COMPARTÍ CON TODOS</span><h2>Crear publicación</h2></div></div>
         <Composer controller={controller} />
         {controller.feedError && <div className="feed-error" role="alert">{controller.feedError}</div>}
         <div className="section-heading feed-heading"><div><span className="eyebrow">LA CONVERSACIÓN</span><h2>Publicaciones <span className="post-count">{controller.posts.length}</span></h2></div><button type="button" className="refresh-button" onClick={controller.refreshPosts} title="Actualizar publicaciones"><RefreshCw size={17} /> <span>Actualizar</span></button></div>
-        <div className="post-list">{controller.posts.length ? controller.posts.map((post) => <Post key={post.id} post={post} />) : <div className="empty-feed card"><div className="empty-icon"><Sparkles size={26} /></div><h3>La conversación empieza con vos</h3><p>Todavía no hay publicaciones. Compartí la primera idea de Plaza.</p><a href="#post-text" onClick={(event) => { event.preventDefault(); document.getElementById('post-text')?.focus(); }}>Escribir algo <ArrowUpRight size={16} /></a></div>}</div>
-        <footer className="feed-footer">{controller.demoMode ? 'Modo demo: las publicaciones se guardan solo en este navegador.' : 'Hecho para compartir las cosas que importan.'} <span>✳</span></footer>
+        <div className="post-list">{controller.posts.length ? controller.posts.map((post) => <Post key={post.id} post={post} viewerId={controller.user.id} />) : <div className="empty-feed card"><div className="empty-icon"><Sparkles size={26} /></div><h3>La conversación empieza con vos</h3><p>Todavía no hay publicaciones. Compartí la primera idea de Twitter.</p><a href="#post-text" onClick={(event) => { event.preventDefault(); document.getElementById('post-text')?.focus(); }}>Escribir algo <ArrowUpRight size={16} /></a></div>}</div>
+        {controller.hasMore && <button type="button" className="refresh-button load-more" onClick={controller.loadMore} disabled={controller.loadingMore}>{controller.loadingMore ? 'Cargando...' : 'Cargar más publicaciones'}</button>}
+        <footer className="feed-footer">Hecho para compartir las cosas que importan. <span>✳</span></footer>
       </div>
     </main>
   </div>;
