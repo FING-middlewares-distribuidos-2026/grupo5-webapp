@@ -22,3 +22,14 @@ sólo permite descargar imágenes al propietario; las publicaciones de otros aut
 muestran un aviso en lugar de la imagen.
 
 Validación: `npm test` y `npm run build`.
+
+Los tests del front usan el runner de Node, Testing Library y JSDOM. Se ejecutan
+con `npm test` y no necesitan que el backend esté disponible: las respuestas HTTP
+y los servicios se simulan dentro de las pruebas.
+
+- `tests/views.test.mjs`: interacción con login y registro, validación, publicación,
+  selección y limpieza de imágenes, controles del feed y mensajes de error.
+- `tests/controller.test.mjs`: restauración y cierre de sesión, paginación,
+  actualización automática, publicaciones y respuestas que llegan fuera de orden.
+- `tests/apiClient.test.mjs`: contratos HTTP, JWT, subida multipart, descarga binaria
+  y manejo de errores de red, autenticación y almacenamiento del navegador.
