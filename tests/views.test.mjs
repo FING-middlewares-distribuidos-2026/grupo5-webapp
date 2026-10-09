@@ -173,11 +173,18 @@ test('own images load and revoke their object URLs on unmount', async () => {
   assert.deepEqual(revoke.mock.calls[0].arguments, ['blob:post']);
 });
 
-test('images from another author show the access restriction without downloading', () => {
-  const read = mock.method(postsService, 'readImage', async () => new Blob());
-  feed(controller({ posts: [post('p1', { author: { id: 'u2', name: 'Luis Gómez' }, image: { refS3: 'uploads/u2/image', contentType: 'image/png' } })] }));
-  assert.ok(screen.getByText('Imagen disponible sólo para su autor.'));
-  assert.equal(read.mock.callCount(), 0);
+test('images from another author load and revoke their object URLs on unmount', async () => {
+  const image = { refS3: 'uploads/u2/image', contentType: 'image/png' };
+  const read = mock.method(postsService, 'readImage', async () => new Blob(['image'], { type: 'image/png' }));
+  mock.method(URL, 'createObjectURL', () => 'blob:shared-post');
+  const revoke = mock.method(URL, 'revokeObjectURL', () => {});
+  const view = feed(controller({ posts: [post('p1', { author: { id: 'u2', name: 'Luis Gómez' }, image })] }));
+  const element = await screen.findByRole('img', { name: 'Imagen publicada por Luis Gómez' });
+  assert.equal(element.getAttribute('src'), 'blob:shared-post');
+  assert.equal(read.mock.callCount(), 1);
+  assert.deepEqual(read.mock.calls[0].arguments, [image]);
+  view.unmount();
+  assert.deepEqual(revoke.mock.calls[0].arguments, ['blob:shared-post']);
 });
 
 test('image download errors are shown and a late response after unmount creates no URL', async () => {
