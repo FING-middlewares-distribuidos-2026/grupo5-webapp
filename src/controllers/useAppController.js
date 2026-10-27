@@ -137,5 +137,9 @@ export function useAppController() {
     }
   }
 
-  return { user, ready, posts, authError, feedError, busy, publishing, hasMore, loadingMore, loadMore, submitAuth, logout, publish, refreshPosts, clearAuthError: () => setAuthError('') };
+  function readImage(image) {
+    return postsService.readImage(image);
+  }
+
+  return { user, ready, posts, authError, feedError, busy, publishing, hasMore, loadingMore, loadMore, submitAuth, logout, publish, refreshPosts, readImage, clearAuthError: () => setAuthError('') };
 }

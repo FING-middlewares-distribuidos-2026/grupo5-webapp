@@ -32,6 +32,7 @@ export function controller(overrides = {}) {
     hasMore: false, loadingMore: false,
     submitAuth: mock.fn(async () => true), clearAuthError: mock.fn(),
     logout: mock.fn(), refreshPosts: mock.fn(), loadMore: mock.fn(), publish: mock.fn(async () => true),
+    readImage: mock.fn(async () => new Blob(['image'], { type: 'image/png' })),
     ...overrides,
   };
 }
