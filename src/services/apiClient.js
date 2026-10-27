@@ -8,7 +8,7 @@ function sessionStorage() {
 export function createApiClient({
   fetchImpl = (...args) => fetch(...args),
   storage = sessionStorage(),
-  baseUrl = import.meta.env?.VITE_API_BASE_URL || 'http://10.66.50.2:8080/api/v1',
+  baseUrl = import.meta.env?.VITE_API_BASE_URL ?? '',
   onUnauthorized = () => {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   },

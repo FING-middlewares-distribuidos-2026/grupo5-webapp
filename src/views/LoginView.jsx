@@ -29,8 +29,10 @@ export function LoginView({ controller }) {
             <div className="story-art" aria-hidden="true">
               <div className="story-art-circle story-art-circle-one" />
               <div className="story-art-circle story-art-circle-two" />
-              <div className="floating-card floating-card-one"><span className="floating-avatar avatar-peach">M</span><span><strong>María</strong><small>Pequeñas ideas, grandes charlas ✨</small></span></div>
-              <div className="floating-card floating-card-two"><span className="floating-avatar avatar-lilac">L</span><span><strong>Lucas</strong><small>Un momento para compartir 🌿</small></span></div>
+              <div className="floating-card floating-card-one"><span className="floating-avatar avatar-peach">T</span><span><strong>Tomás</strong><small>Pequeñas ideas, grandes charlas ✨</small></span></div>
+              <div className="floating-card floating-card-two"><span className="floating-avatar avatar-lilac">V</span><span><strong>Victor</strong><small>Un momento para compartir 🌿</small></span></div>
+              <div className="floating-card floating-card-three"><span className="floating-avatar avatar-mint">J</span><span><strong>Joaquín</strong><small>Siempre hay algo para contar 💬</small></span></div>
+              <div className="floating-card floating-card-four"><span className="floating-avatar avatar-sky">L</span><span><strong>Leonel</strong><small>Nuevas voces, nuevas ideas 🚀</small></span></div>
             </div>
           </div>
           <p className="story-footer">Un lugar para compartir, sin vueltas.</p>

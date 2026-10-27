@@ -1,8 +1,8 @@
-name: Tests and Docker Hub
+name: CI pipeline
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Tests and frontend build
+    name: 1. Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,13 +30,31 @@ jobs:
       - name: Run tests
         run: npm test
 
+  build:
+    name: 2. Frontend build
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
       - name: Build frontend
         run: npm run build
 
   publish:
-    name: Build and publish image
-    needs: test
-    if: github.event_name != 'pull_request'
+    name: 3. Docker image
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -76,7 +94,7 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
           build-args: |
-            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || 'http://10.66.50.2:8080/api/v1' }}
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
