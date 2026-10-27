@@ -1,4 +1,4 @@
-name: Tests and Docker Hub
+name: CI pipeline
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Tests and frontend build
+    name: 1. Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,12 +30,30 @@ jobs:
       - name: Run tests
         run: npm test
 
+  build:
+    name: 2. Frontend build
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
       - name: Build frontend
         run: npm run build
 
   publish:
-    name: Build and publish image
-    needs: test
+    name: 3. Docker image
+    needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
