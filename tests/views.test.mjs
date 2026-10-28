@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { before, test, mock } from 'node:test';
 import React from 'react';
 
-let LoginView, FeedView, postsService;
+let LoginView, FeedView;
 before(async () => {
-  const modules = await frontendModules(['/src/views/LoginView.jsx', '/src/views/FeedView.jsx', '/src/services/postsService.js']);
+  const modules = await frontendModules(['/src/views/LoginView.jsx', '/src/views/FeedView.jsx']);
   ({ LoginView } = modules[0]);
   ({ FeedView } = modules[1]);
-  ({ postsService } = modules[2]);
 });
 const login = (state) => render(React.createElement(LoginView, { controller: state }));
 const feed = (state) => render(React.createElement(FeedView, { controller: state }));
@@ -162,10 +161,10 @@ test('publishing and pagination buttons remain disabled while requests are pendi
 
 test('own images load and revoke their object URLs on unmount', async () => {
   const image = { refS3: 'uploads/u1/image', contentType: 'image/png' };
-  const read = mock.method(postsService, 'readImage', async () => new Blob(['image'], { type: 'image/png' }));
+  const read = mock.fn(async () => new Blob(['image'], { type: 'image/png' }));
   mock.method(URL, 'createObjectURL', () => 'blob:post');
   const revoke = mock.method(URL, 'revokeObjectURL', () => {});
-  const view = feed(controller({ posts: [post('p1', { image })] }));
+  const view = feed(controller({ posts: [post('p1', { image })], readImage: read }));
   const element = await screen.findByRole('img', { name: 'Imagen publicada por Ana Pérez' });
   assert.equal(element.getAttribute('src'), 'blob:post');
   assert.deepEqual(read.mock.calls[0].arguments, [image]);
@@ -175,10 +174,10 @@ test('own images load and revoke their object URLs on unmount', async () => {
 
 test('images from another author load and revoke their object URLs on unmount', async () => {
   const image = { refS3: 'uploads/u2/image', contentType: 'image/png' };
-  const read = mock.method(postsService, 'readImage', async () => new Blob(['image'], { type: 'image/png' }));
+  const read = mock.fn(async () => new Blob(['image'], { type: 'image/png' }));
   mock.method(URL, 'createObjectURL', () => 'blob:shared-post');
   const revoke = mock.method(URL, 'revokeObjectURL', () => {});
-  const view = feed(controller({ posts: [post('p1', { author: { id: 'u2', name: 'Luis Gómez' }, image })] }));
+  const view = feed(controller({ posts: [post('p1', { author: { id: 'u2', name: 'Luis Gómez' }, image })], readImage: read }));
   const element = await screen.findByRole('img', { name: 'Imagen publicada por Luis Gómez' });
   assert.equal(element.getAttribute('src'), 'blob:shared-post');
   assert.equal(read.mock.callCount(), 1);
@@ -190,9 +189,9 @@ test('images from another author load and revoke their object URLs on unmount', 
 test('image download errors are shown and a late response after unmount creates no URL', async () => {
   const image = { refS3: 'uploads/u1/image', contentType: 'image/png' };
   const pending = deferred();
-  const read = mock.method(postsService, 'readImage', async () => { throw new Error('No se pudo descargar.'); });
+  const read = mock.fn(async () => { throw new Error('No se pudo descargar.'); });
   const create = mock.method(URL, 'createObjectURL', () => 'blob:late');
-  const state = controller({ posts: [post('p1', { image })] });
+  const state = controller({ posts: [post('p1', { image })], readImage: read });
   const first = feed(state);
   assert.equal((await screen.findByRole('status')).textContent, 'No se pudo descargar.');
   first.unmount();
