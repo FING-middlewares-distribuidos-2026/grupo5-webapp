@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 
+// Versión inyectada en el build de la imagen (tag vX.Y.Z); en desarrollo no existe.
+const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'dev';
+
 export function LoginView({ controller }) {
   const [mode, setMode] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +59,7 @@ export function LoginView({ controller }) {
 
           <p className="auth-switch">{isRegister ? '¿Ya tenés una cuenta?' : '¿Todavía no tenés cuenta?'} <button type="button" onClick={switchMode}>{isRegister ? 'Iniciá sesión' : 'Registrate gratis'}</button></p>
         </div>
-        <div className="auth-note">Tus ideas tienen un lugar acá. <span>✳</span></div>
+        <div className="auth-note">Tus ideas tienen un lugar acá. <span>✳</span> <small className="app-version">{APP_VERSION}</small></div>
       </main>
     </div>
   );

@@ -24,6 +24,11 @@ test('login displays Twitter and submits the entered credentials', async () => {
   assert.deepEqual(state.submitAuth.mock.calls[0].arguments, ['login', { name: '', email: 'ana@example.test', password: 'password-test' }]);
 });
 
+test('login shows the app version, defaulting to dev outside an image build', () => {
+  login(controller());
+  assert.ok(screen.getByText('dev'));
+});
+
 test('registration validates name and password and switches back to login', async () => {
   const state = controller();
   login(state);
